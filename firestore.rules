@@ -1,0 +1,328 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Primitives & Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'josegregoriourdanetaguadama@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStrMax(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isStrBounds(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // 3. SiteConfig Sub-Map Validators
+    function isValidHeroMap(h) {
+      return h is map &&
+        h.keys().hasAll([
+          'kicker', 'titleLine1', 'titleLine2', 'body',
+          'ctaPrimary', 'ctaSecondary', 'reassuranceText', 'image'
+        ]) &&
+        h.keys().hasOnly([
+          'kicker', 'titleLine1', 'titleLine2', 'body',
+          'ctaPrimary', 'ctaSecondary', 'reassuranceText', 'image'
+        ]) &&
+        isStrMax(h.kicker, 200) &&
+        isStrMax(h.titleLine1, 200) &&
+        isStrMax(h.titleLine2, 250) &&
+        isStrMax(h.body, 1200) &&
+        isStrMax(h.ctaPrimary, 120) &&
+        isStrMax(h.ctaSecondary, 120) &&
+        isStrMax(h.reassuranceText, 300) &&
+        isStrMax(h.image, 500);
+    }
+
+    function isValidPresentationMap(p) {
+      return p is map &&
+        p.keys().hasAll([
+          'kicker', 'titleLine1', 'titleLine2', 'body',
+          'imageHero', 'imageDetail', 'imageHeroTitle', 'imageDetailTitle',
+          'imageHeroDesc', 'imageDetailDesc', 'caption', 'specs',
+          'disclaimerTitle', 'disclaimerText'
+        ]) &&
+        p.keys().hasOnly([
+          'kicker', 'titleLine1', 'titleLine2', 'body',
+          'imageHero', 'imageDetail', 'imageHeroTitle', 'imageDetailTitle',
+          'imageHeroDesc', 'imageDetailDesc', 'caption', 'specs',
+          'disclaimerTitle', 'disclaimerText'
+        ]) &&
+        isStrMax(p.kicker, 200) &&
+        isStrMax(p.titleLine1, 200) &&
+        isStrMax(p.titleLine2, 250) &&
+        isStrMax(p.body, 1500) &&
+        isStrMax(p.imageHero, 500) &&
+        isStrMax(p.imageDetail, 500) &&
+        isStrMax(p.imageHeroTitle, 200) &&
+        isStrMax(p.imageDetailTitle, 200) &&
+        isStrMax(p.imageHeroDesc, 500) &&
+        isStrMax(p.imageDetailDesc, 500) &&
+        isStrMax(p.caption, 400) &&
+        p.specs is list &&
+        p.specs.size() <= 20 &&
+        (p.specs.size() == 0 || p.specs[0] is map) &&
+        isStrMax(p.disclaimerTitle, 200) &&
+        isStrMax(p.disclaimerText, 1500);
+    }
+
+    function isValidPricingMap(pr) {
+      return pr is map &&
+        pr.keys().hasAll(['kicker', 'titleLine1', 'titleLine2', 'subtitle', 'packages', 'wholesaleNote']) &&
+        pr.keys().hasOnly(['kicker', 'titleLine1', 'titleLine2', 'subtitle', 'packages', 'wholesaleNote']) &&
+        isStrMax(pr.kicker, 200) &&
+        isStrMax(pr.titleLine1, 200) &&
+        isStrMax(pr.titleLine2, 250) &&
+        isStrMax(pr.subtitle, 1000) &&
+        pr.packages is list &&
+        pr.packages.size() <= 12 &&
+        (pr.packages.size() == 0 || pr.packages[0] is map) &&
+        isStrMax(pr.wholesaleNote, 600);
+    }
+
+    function isValidRatingsMap(r) {
+      return r is map &&
+        r.keys().hasAll(['enabled', 'averageScore', 'totalReviews', 'satisfactionRate', 'kicker', 'title', 'subtitle', 'reviews']) &&
+        r.keys().hasOnly(['enabled', 'averageScore', 'totalReviews', 'satisfactionRate', 'kicker', 'title', 'subtitle', 'reviews']) &&
+        r.enabled is bool &&
+        r.averageScore is number && r.averageScore >= 0 && r.averageScore <= 5 &&
+        r.totalReviews is number && r.totalReviews >= 0 && r.totalReviews <= 1000000 &&
+        r.satisfactionRate is number && r.satisfactionRate >= 0 && r.satisfactionRate <= 100 &&
+        isStrMax(r.kicker, 200) &&
+        isStrMax(r.title, 250) &&
+        isStrMax(r.subtitle, 1000) &&
+        r.reviews is list &&
+        r.reviews.size() <= 50 &&
+        (r.reviews.size() == 0 || r.reviews[0] is map);
+    }
+
+    function isValidContactMap(c) {
+      return c is map &&
+        c.keys().hasAll(['whatsappNumber', 'salesCity', 'deliveryCoverage', 'estimatedDeliveryTime', 'paymentMethods']) &&
+        c.keys().hasOnly(['whatsappNumber', 'salesCity', 'deliveryCoverage', 'estimatedDeliveryTime', 'paymentMethods']) &&
+        isStrMax(c.whatsappNumber, 30) &&
+        isStrMax(c.salesCity, 200) &&
+        isStrMax(c.deliveryCoverage, 300) &&
+        isStrMax(c.estimatedDeliveryTime, 300) &&
+        c.paymentMethods is list &&
+        c.paymentMethods.size() <= 15 &&
+        (c.paymentMethods.size() == 0 || c.paymentMethods[0] is string);
+    }
+
+    function isValidHowToBuyMap(htb) {
+      return htb is map &&
+        htb.keys().hasAll([
+          'kicker', 'titleLine1', 'titleLine2', 'subtitle', 'steps',
+          'paymentBannerTitle', 'paymentBannerSubtitle', 'paymentBannerText', 'paymentBannerCta'
+        ]) &&
+        htb.keys().hasOnly([
+          'kicker', 'titleLine1', 'titleLine2', 'subtitle', 'steps',
+          'paymentBannerTitle', 'paymentBannerSubtitle', 'paymentBannerText', 'paymentBannerCta'
+        ]) &&
+        isStrMax(htb.kicker, 200) &&
+        isStrMax(htb.titleLine1, 200) &&
+        isStrMax(htb.titleLine2, 250) &&
+        isStrMax(htb.subtitle, 1000) &&
+        htb.steps is list &&
+        htb.steps.size() <= 10 &&
+        (htb.steps.size() == 0 || htb.steps[0] is map) &&
+        isStrMax(htb.paymentBannerTitle, 250) &&
+        isStrMax(htb.paymentBannerSubtitle, 200) &&
+        isStrMax(htb.paymentBannerText, 800) &&
+        isStrMax(htb.paymentBannerCta, 120);
+    }
+
+    function isValidFinalCTAMap(f) {
+      return f is map &&
+        f.keys().hasAll(['badge', 'titleLine1', 'titleLine2', 'subtitle', 'buttonText']) &&
+        f.keys().hasOnly(['badge', 'titleLine1', 'titleLine2', 'subtitle', 'buttonText']) &&
+        isStrMax(f.badge, 120) &&
+        isStrMax(f.titleLine1, 200) &&
+        isStrMax(f.titleLine2, 250) &&
+        isStrMax(f.subtitle, 1000) &&
+        isStrMax(f.buttonText, 120);
+    }
+
+    function isValidFooterMap(ft) {
+      return ft is map &&
+        ft.keys().hasAll(['description', 'legalNotice', 'rightsText']) &&
+        ft.keys().hasOnly(['description', 'legalNotice', 'rightsText']) &&
+        isStrMax(ft.description, 800) &&
+        isStrMax(ft.legalNotice, 2000) &&
+        isStrMax(ft.rightsText, 300);
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brand', 'logoText', 'logoImage', 'line', 'name', 'denomination',
+          'size', 'servingsPerContainer', 'officialWarning',
+          'hero', 'presentation', 'pricing', 'ratings', 'contact',
+          'faqs', 'howToBuy', 'finalCTA', 'footer',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brand', 'logoText', 'logoImage', 'line', 'name', 'denomination',
+          'size', 'servingsPerContainer', 'officialWarning',
+          'hero', 'presentation', 'pricing', 'ratings', 'contact',
+          'faqs', 'howToBuy', 'finalCTA', 'footer',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isStrBounds(data.brand, 1, 100) &&
+        isStrBounds(data.logoText, 1, 100) &&
+        isStrMax(data.logoImage, 500) &&
+        isStrBounds(data.line, 1, 100) &&
+        isStrBounds(data.name, 1, 150) &&
+        isStrBounds(data.denomination, 1, 200) &&
+        isStrBounds(data.size, 1, 50) &&
+        data.servingsPerContainer is int &&
+        data.servingsPerContainer >= 1 && data.servingsPerContainer <= 500 &&
+        isStrBounds(data.officialWarning, 1, 200) &&
+        isValidHeroMap(data.hero) &&
+        isValidPresentationMap(data.presentation) &&
+        isValidPricingMap(data.pricing) &&
+        isValidRatingsMap(data.ratings) &&
+        isValidContactMap(data.contact) &&
+        data.faqs is list &&
+        data.faqs.size() <= 30 &&
+        (data.faqs.size() == 0 || data.faqs[0] is map) &&
+        isValidHowToBuyMap(data.howToBuy) &&
+        isValidFinalCTAMap(data.finalCTA) &&
+        isValidFooterMap(data.footer) &&
+        isStrBounds(data.updatedByUid, 1, 128) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMediaSlot(slot) {
+      return slot in ['logo', 'hero', 'galleryHero', 'galleryDetail'];
+    }
+
+    function isValidSiteMedia(data) {
+      return data.keys().hasAll(['slot', 'dataUrl', 'mimeType', 'isPublic', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['slot', 'dataUrl', 'mimeType', 'isPublic', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        isValidMediaSlot(data.slot) &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 10 &&
+        data.dataUrl.size() <= 600000 &&
+        data.dataUrl.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$') &&
+        isStrBounds(data.mimeType, 1, 64) &&
+        data.isPublic == true &&
+        isStrBounds(data.updatedByUid, 1, 128) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'role', 'addedByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'addedByUid', 'createdAt', 'updatedAt']) &&
+        isStrBounds(data.uid, 1, 128) &&
+        data.role == 'admin' &&
+        isStrBounds(data.addedByUid, 1, 128) &&
+        data.addedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'landing';
+      allow create: if isAdmin() &&
+        isValidId(configId) &&
+        configId == 'landing' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(configId) &&
+        configId == 'landing' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brand', 'logoText', 'logoImage', 'line', 'name', 'denomination',
+          'size', 'servingsPerContainer', 'officialWarning',
+          'hero', 'presentation', 'pricing', 'ratings', 'contact',
+          'faqs', 'howToBuy', 'finalCTA', 'footer',
+          'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /site_media/{mediaId} {
+      allow get: if isValidId(mediaId) && isValidMediaSlot(mediaId);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isAdmin() &&
+        isValidId(mediaId) &&
+        isValidMediaSlot(mediaId) &&
+        isValidSiteMedia(incoming()) &&
+        incoming().slot == mediaId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(mediaId) &&
+        isValidMediaSlot(mediaId) &&
+        isValidSiteMedia(incoming()) &&
+        incoming().slot == existing().slot &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dataUrl', 'mimeType', 'isPublic', 'updatedByUid', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(mediaId) && isValidMediaSlot(mediaId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'addedByUid', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+  }
+}

@@ -121,7 +121,7 @@ export const product: ProductConfig = {
   // NÚMERO DE WHATSAPP COMERCIAL
   // Ejemplo para Colombia: "573123456789"
   // Si está vacío, la página mostrará un modal informativo con el mensaje listo para copiar
-  whatsappNumber: "",
+  whatsappNumber: "573145561940",
 
   // DATOS DE DESPACHO (Actualizar cuando se definan)
   salesCity: "Colombia (Envíos a nivel nacional)",

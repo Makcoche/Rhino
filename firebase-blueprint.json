@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Configuración comercial y contenidos de la landing page sincronizados entre dispositivos.",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "logoText": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "logoImage": { "type": "string", "maxLength": 500 },
+        "line": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "denomination": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "size": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "servingsPerContainer": { "type": "number" },
+        "officialWarning": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "hero": { "type": "object" },
+        "presentation": { "type": "object" },
+        "pricing": { "type": "object" },
+        "ratings": { "type": "object" },
+        "contact": { "type": "object" },
+        "faqs": { "type": "array" },
+        "howToBuy": { "type": "object" },
+        "finalCTA": { "type": "object" },
+        "footer": { "type": "object" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brand",
+        "logoText",
+        "logoImage",
+        "line",
+        "name",
+        "denomination",
+        "size",
+        "servingsPerContainer",
+        "officialWarning",
+        "hero",
+        "presentation",
+        "pricing",
+        "ratings",
+        "contact",
+        "faqs",
+        "howToBuy",
+        "finalCTA",
+        "footer",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteMedia": {
+      "title": "SiteMedia",
+      "description": "Imágenes optimizadas cargadas por el administrador para logo, hero y galería.",
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "enum": ["logo", "hero", "galleryHero", "galleryDetail"],
+          "maxLength": 32
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600000
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slot",
+        "dataUrl",
+        "mimeType",
+        "isPublic",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administradores autorizados por UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin"], "maxLength": 16 },
+        "addedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "addedByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Documento singleton 'landing' con la configuración global de textos, precios, WhatsApp y valoraciones."
+    },
+    "/site_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/SiteMedia" },
+      "description": "Imágenes subidas desde PC ('logo', 'hero', 'galleryHero', 'galleryDetail') sincronizadas entre dispositivos."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Control de acceso de administradores por UID."
+    }
+  }
+}

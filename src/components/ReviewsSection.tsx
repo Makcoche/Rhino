@@ -45,8 +45,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ onOpenAdminToRev
         </div>
 
         {/* Global Rating Banner */}
-        <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-6 sm:p-8 mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
+        <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5 sm:p-8 mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 sm:gap-5">
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500/20 to-neutral-900 border border-amber-500/30 flex flex-col items-center justify-center shrink-0">
               <span className="font-display font-extrabold text-3xl text-white tabular-nums">
                 {ratings.averageScore.toFixed(1)}
@@ -55,7 +55,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ onOpenAdminToRev
             </div>
 
             <div>
-              <div className="flex items-center gap-1 mb-1">
+              <div className="flex items-center justify-center sm:justify-start gap-1 mb-1">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}
@@ -72,8 +72,8 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ onOpenAdminToRev
             </div>
           </div>
 
-          <div className="flex items-center gap-6 divide-x divide-neutral-800">
-            <div className="text-center px-4">
+          <div className="grid grid-cols-2 w-full md:w-auto gap-4 pt-4 md:pt-0 border-t md:border-t-0 border-neutral-800/80 divide-x divide-neutral-800">
+            <div className="text-center px-3 sm:px-6">
               <span className="font-display font-bold text-2xl text-white block tabular-nums">
                 {ratings.satisfactionRate}%
               </span>
@@ -81,7 +81,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ onOpenAdminToRev
                 Recomendación
               </span>
             </div>
-            <div className="text-center pl-6">
+            <div className="text-center px-3 sm:pl-6">
               <span className="font-display font-bold text-2xl text-emerald-400 block tabular-nums">
                 100%
               </span>

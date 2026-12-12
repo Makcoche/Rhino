@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Lock, X, KeyRound, User, AlertCircle } from "lucide-react";
+import { Lock, X, KeyRound, User, AlertCircle, Cloud, Loader2 } from "lucide-react";
 import { useCMS } from "../context/CMSContext";
 
 interface AdminLoginModalProps {
@@ -13,12 +13,29 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   onClose,
   onLoginSuccess,
 }) => {
-  const { login } = useCMS();
+  const { login, loginWithGoogle } = useCMS();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   if (!isOpen) return null;
+
+  const handleGoogleLogin = async () => {
+    setError(null);
+    setGoogleLoading(true);
+    try {
+      const res = await loginWithGoogle();
+      if (res.ok) {
+        onLoginSuccess();
+        onClose();
+      } else {
+        setError(res.error || "No se pudo autenticar con Google.");
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +57,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="bg-neutral-950 border border-neutral-700 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-6"
+        className="bg-neutral-950 border border-neutral-700 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -53,7 +70,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
+          <div className="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 shrink-0">
             <Lock className="w-5 h-5" />
           </div>
           <div>
@@ -61,19 +78,56 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               Acceso Administrador
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Ingresa tus credenciales para editar bloques, imágenes, precios y valoraciones.
+              Edita textos, fotos, precios, valoraciones y número de WhatsApp para todos los dispositivos.
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl text-xs text-red-300 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl text-xs text-red-300 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Primary Cloud Admin Auth (Google) */}
+        <div className="p-4 rounded-xl bg-amber-400/5 border border-amber-400/25 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+            <Cloud className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>Guardar en la nube (todos los dispositivos)</span>
+          </div>
+          <p className="text-[11px] text-neutral-400 leading-relaxed">
+            Inicia sesión con tu cuenta Google autorizada para que tus cambios, imágenes y WhatsApp queden publicados permanentemente.
+          </p>
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={googleLoading}
+            className="w-full py-3 px-4 rounded-xl font-display font-bold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 hover:brightness-110 active:scale-[0.99] transition-all shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+          >
+            {googleLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Conectando con Google...</span>
+              </>
+            ) : (
+              <>
+                <Cloud className="w-4 h-4" />
+                <span>Continuar con Google (Nube)</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="relative flex items-center py-1">
+          <div className="flex-grow border-t border-neutral-800" />
+          <span className="shrink mx-3 text-[10px] uppercase tracking-widest text-neutral-500">
+            o acceso local con clave
+          </span>
+          <div className="flex-grow border-t border-neutral-800" />
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label htmlFor="admin-user" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
               Usuario
@@ -114,9 +168,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl font-display font-bold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-110 active:scale-[0.99] transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+            className="w-full py-2.5 rounded-xl font-semibold text-xs uppercase tracking-wider text-neutral-200 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 transition-all cursor-pointer"
           >
-            Iniciar Sesión
+            Entrar en Modo Local
           </button>
         </form>
       </div>

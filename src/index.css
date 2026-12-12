@@ -6,6 +6,10 @@
     --font-sans: 'Plus Jakarta Sans', sans-serif;
   }
 
+  html, body {
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #09090b;

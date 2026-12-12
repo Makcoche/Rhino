@@ -14,8 +14,9 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
   initialType = "personal",
   onOpenAdminToContact,
 }) => {
-  const { data, isAdmin, updateData } = useCMS();
-  const activePhone = data.contact.whatsappNumber;
+  const { data, isAdmin, updateData, saveNow } = useCMS();
+  const activePhone = (data.contact.whatsappNumber || "").replace(/\D/g, "");
+  const hasValidPhone = activePhone.length >= 7;
 
   const [quantity, setQuantity] = useState<number>(initialQuantity);
   const [orderType, setOrderType] = useState<"personal" | "wholesale">(initialType);
@@ -45,7 +46,7 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
   const currentPrice = matchedPackage?.price ?? (baseUnitPrice ? baseUnitPrice * quantity : null);
 
   // Build the message preview
-  const messageLink = buildWhatsAppLink(activePhone || "573000000000", {
+  const messageLink = buildWhatsAppLink(activePhone || "573145561940", {
     productName: data.name,
     quantity,
     orderType,
@@ -68,54 +69,62 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
     }
   };
 
-  const handleSendOrder = () => {
+  const validateOptionalFields = (): boolean => {
     setFormFeedback(null);
 
     if (customerName.trim().length > 0 && customerName.trim().length < 2) {
       setFormFeedback({ type: "error", text: "Si ingresas tu nombre, escribe al menos 2 caracteres." });
-      return;
+      return false;
     }
 
     if (customerCity.trim().length > 0 && customerCity.trim().length < 2) {
       setFormFeedback({ type: "error", text: "Si ingresas tu ciudad, escribe al menos 2 caracteres." });
-      return;
+      return false;
     }
 
-    if (!activePhone || activePhone.trim() === "") {
-      if (isAdmin) {
-        setShowPhoneModal(true);
-      } else {
-        setFormFeedback({
-          type: "info",
-          text: "El enlace directo de WhatsApp está pendiente de configuración comercial. Puedes copiar el mensaje con el botón 'Copiar' en la vista previa.",
-        });
-      }
+    return true;
+  };
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!validateOptionalFields()) {
+      e.preventDefault();
       return;
     }
-
-    const targetUrl = buildWhatsAppLink(activePhone, {
-      productName: data.name,
-      quantity,
-      orderType,
-      customerName,
-      customerCity,
-      customNote,
-    });
     setFormFeedback({
       type: "success",
       text: "Abriendo WhatsApp con tu solicitud precargada...",
     });
-    window.open(targetUrl, "_blank", "noopener,noreferrer");
   };
 
-  const handleSavePhoneFromModal = (e: React.FormEvent) => {
+  const handleUnconfiguredClick = () => {
+    if (!validateOptionalFields()) return;
+    if (isAdmin) {
+      setTempPhoneInput(activePhone);
+      setShowPhoneModal(true);
+    } else {
+      setFormFeedback({
+        type: "info",
+        text: "El enlace directo de WhatsApp está pendiente de configuración comercial. Puedes copiar el mensaje con el botón 'Copiar' en la vista previa.",
+      });
+    }
+  };
+
+  const handleSavePhoneFromModal = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = tempPhoneInput.replace(/\D/g, "");
-    updateData((prev) => ({
-      ...prev,
-      contact: { ...prev.contact, whatsappNumber: cleaned },
-    }));
+    const nextData = {
+      ...data,
+      contact: { ...data.contact, whatsappNumber: cleaned },
+    };
+    updateData(() => nextData);
+    await saveNow(nextData);
     setShowPhoneModal(false);
+    setFormFeedback({
+      type: "success",
+      text: cleaned.length >= 7
+        ? `Número +${cleaned} guardado y listo para recibir pedidos.`
+        : "Ingresa un número válido con código de país (mínimo 7 dígitos).",
+    });
   };
 
   return (
@@ -150,13 +159,13 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Order Configuration Box */}
-          <div className="lg:col-span-7 bg-neutral-950/90 border border-neutral-800 rounded-2xl p-6 sm:p-8 space-y-7 shadow-xl">
+          <div className="lg:col-span-7 bg-neutral-950/90 border border-neutral-800 rounded-2xl p-4 sm:p-8 space-y-6 sm:space-y-7 shadow-xl">
             {/* Step 1: Order Type Selector */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-3">
                 1. Tipo de Solicitud
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -208,8 +217,8 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center bg-neutral-900 border border-neutral-800 rounded-xl p-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                <div className="flex items-center justify-between sm:justify-start bg-neutral-900 border border-neutral-800 rounded-xl p-1 w-fit">
                   <button
                     type="button"
                     onClick={handleDecrement}
@@ -330,17 +339,38 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={handleSendOrder}
-                className="w-full py-4 px-6 rounded-xl font-display font-bold text-base sm:text-lg uppercase tracking-wider text-black bg-gradient-to-r from-emerald-400 via-green-400 to-emerald-500 hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-center gap-3 shadow-xl shadow-green-500/20 cursor-pointer"
-              >
-                <MessageSquare className="w-5 h-5 fill-black" />
-                <span>ENVIAR CONSULTA A WHATSAPP</span>
-              </button>
+              {hasValidPhone ? (
+                <a
+                  href={messageLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleLinkClick}
+                  className="w-full py-4 px-6 rounded-xl font-display font-bold text-base sm:text-lg uppercase tracking-wider text-black bg-gradient-to-r from-emerald-400 via-green-400 to-emerald-500 hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-center gap-3 shadow-xl shadow-green-500/20 cursor-pointer"
+                >
+                  <MessageSquare className="w-5 h-5 fill-black" />
+                  <span>ENVIAR CONSULTA A WHATSAPP</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleUnconfiguredClick}
+                  className={`w-full py-4 px-6 rounded-xl font-display font-bold text-base sm:text-lg uppercase tracking-wider text-black transition-all flex items-center justify-center gap-3 shadow-xl cursor-pointer ${
+                    isAdmin
+                      ? "bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 hover:brightness-110 shadow-amber-500/20"
+                      : "bg-gradient-to-r from-emerald-400/70 via-green-400/70 to-emerald-500/70 hover:brightness-105 shadow-green-500/10"
+                  }`}
+                >
+                  <MessageSquare className="w-5 h-5 fill-black" />
+                  <span>{isAdmin ? "CONFIGURAR NÚMERO DE WHATSAPP" : "ENVIAR CONSULTA A WHATSAPP"}</span>
+                </button>
+              )}
 
               <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span>Respuesta directa de asesor comercial</span>
+                <span>
+                  {hasValidPhone
+                    ? `Línea oficial activa (+${activePhone})`
+                    : "Respuesta directa de asesor comercial"}
+                </span>
                 <span>Sin cargos ocultos</span>
               </div>
             </div>
@@ -348,11 +378,11 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
 
           {/* Right Column: Live WhatsApp Message Preview */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-6 shadow-xl">
-              <div className="flex items-center justify-between pb-4 border-b border-neutral-800">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                  <span className="font-semibold text-xs uppercase tracking-wider text-neutral-200">
+            <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+              <div className="flex items-center justify-between pb-4 border-b border-neutral-800 gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-3 h-3 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-semibold text-xs uppercase tracking-wider text-neutral-200 truncate">
                     Vista Previa del Mensaje
                   </span>
                 </div>
@@ -360,7 +390,7 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyMessage}
-                  className="flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 bg-neutral-900 px-2.5 py-1.5 rounded-lg border border-neutral-800 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs text-amber-400 hover:text-amber-300 bg-neutral-900 px-2.5 py-1.5 rounded-lg border border-neutral-800 transition-colors cursor-pointer shrink-0"
                   title="Copiar texto del mensaje"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -369,7 +399,7 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
               </div>
 
               {/* Chat Bubble simulation */}
-              <div className="mt-4 bg-[#111b21] p-4 rounded-xl border border-emerald-950 font-sans text-xs text-neutral-200 leading-relaxed whitespace-pre-line shadow-inner">
+              <div className="mt-4 bg-[#111b21] p-4 rounded-xl border border-emerald-950 font-sans text-xs text-neutral-200 leading-relaxed whitespace-pre-line break-words shadow-inner">
                 {rawDecodedText}
               </div>
 

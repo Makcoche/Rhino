@@ -16,10 +16,14 @@ import {
   Download,
   Layers,
   Megaphone,
+  Cloud,
+  CloudOff,
+  AlertTriangle,
+  ExternalLink,
+  Save,
 } from "lucide-react";
 import { useCMS } from "../context/CMSContext";
 import { ReviewItem, ProductPackageCMS, FAQItemCMS, ConfirmedSpecCMS } from "../types/cms";
-import { INITIAL_CMS_DATA } from "../config/defaultData";
 
 interface AdminPanelModalProps {
   isOpen: boolean;
@@ -34,13 +38,20 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 }) => {
   const {
     data,
+    isCloudAdmin,
+    cloudSyncState,
+    cloudError,
+    adminEmail,
     updateData,
+    saveNow,
     resetToDefaults,
     exportJSON,
     importJSON,
-    processImageFile,
+    uploadSlotImage,
+    restoreSlotImage,
     credentials,
     updateCredentials,
+    loginWithGoogle,
     logout,
   } = useCMS();
 
@@ -82,7 +93,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     }, 2200);
   };
 
-  // Image Upload Handler from PC
+  // Image Upload Handler from PC (saves directly to Firestore site_media when connected)
   const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     slot: "logo" | "hero" | "galleryHero" | "galleryDetail"
@@ -92,30 +103,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
     try {
       setImageUploading(slot);
-      const dataUrl = await processImageFile(file);
-
-      if (slot === "logo") {
-        updateData((prev) => ({
-          ...prev,
-          logoImage: dataUrl,
-        }));
-      } else if (slot === "hero") {
-        updateData((prev) => ({
-          ...prev,
-          hero: { ...prev.hero, image: dataUrl },
-        }));
-      } else if (slot === "galleryHero") {
-        updateData((prev) => ({
-          ...prev,
-          presentation: { ...prev.presentation, imageHero: dataUrl },
-        }));
-      } else if (slot === "galleryDetail") {
-        updateData((prev) => ({
-          ...prev,
-          presentation: { ...prev.presentation, imageDetail: dataUrl },
-        }));
-      }
-      showNotification("Imagen actualizada");
+      await uploadSlotImage(slot, file);
+      showNotification(isCloudAdmin ? "Imagen guardada en la nube" : "Imagen actualizada localmente");
     } catch (err) {
       setStatusMessage("Error al procesar imagen: " + (err as Error).message);
     } finally {
@@ -124,29 +113,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     }
   };
 
-  const handleRestoreImage = (slot: "logo" | "hero" | "galleryHero" | "galleryDetail") => {
-    if (slot === "logo") {
-      updateData((prev) => ({
-        ...prev,
-        logoImage: INITIAL_CMS_DATA.logoImage,
-      }));
-    } else if (slot === "hero") {
-      updateData((prev) => ({
-        ...prev,
-        hero: { ...prev.hero, image: INITIAL_CMS_DATA.hero.image },
-      }));
-    } else if (slot === "galleryHero") {
-      updateData((prev) => ({
-        ...prev,
-        presentation: { ...prev.presentation, imageHero: INITIAL_CMS_DATA.presentation.imageHero },
-      }));
-    } else if (slot === "galleryDetail") {
-      updateData((prev) => ({
-        ...prev,
-        presentation: { ...prev.presentation, imageDetail: INITIAL_CMS_DATA.presentation.imageDetail },
-      }));
-    }
-    showNotification("Imagen restablecida");
+  const handleRestoreImage = async (slot: "logo" | "hero" | "galleryHero" | "galleryDetail") => {
+    await restoreSlotImage(slot);
+    showNotification(isCloudAdmin ? "Imagen restablecida en la nube" : "Imagen restablecida");
   };
 
   // Specs handler
@@ -327,11 +296,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const content = event.target?.result as string;
-      const success = importJSON(content);
+      const success = await importJSON(content);
       if (success) {
-        showNotification("Configuración importada");
+        showNotification(isCloudAdmin ? "Configuración publicada en la nube" : "Configuración importada");
       } else {
         setStatusMessage("Archivo JSON inválido");
       }
@@ -375,7 +344,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
-                logout();
+                void logout();
                 onClose();
               }}
               className="text-xs px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-800 cursor-pointer"
@@ -391,6 +360,48 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Cloud & WhatsApp Status Banners */}
+        {(!isCloudAdmin || (data.contact.whatsappNumber || "").replace(/\D/g, "").length < 7) && (
+          <div className="px-4 sm:px-6 py-2.5 bg-neutral-900/90 border-b border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            {!isCloudAdmin ? (
+              <div className="flex items-center gap-2 text-amber-200">
+                <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>
+                  Modo local: conecta tu cuenta Google autorizada para que fotos, textos y WhatsApp se guarden en todos los dispositivos.
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-red-300">
+                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                <span>
+                  El enlace de WhatsApp aún no tiene número asignado. Configúralo ahora para activar los botones de pedido.
+                </span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!isCloudAdmin && (
+                <button
+                  onClick={() => void loginWithGoogle()}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-400 hover:bg-amber-300 text-black flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Cloud className="w-3.5 h-3.5" />
+                  <span>Conectar Google (Nube)</span>
+                </button>
+              )}
+              {(data.contact.whatsappNumber || "").replace(/\D/g, "").length < 7 && activeTab !== "whatsapp" && (
+                <button
+                  onClick={() => setActiveTab("whatsapp")}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-400 hover:bg-emerald-300 text-black flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Configurar WhatsApp</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Tab Navigation */}
         <div className="flex items-center overflow-x-auto border-b border-neutral-800 bg-neutral-900/40 px-4 gap-1 py-1.5 text-xs shrink-0">
@@ -1536,8 +1547,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       className="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-2.5 text-xs text-white font-mono"
                     />
                     <span className="block text-[11px] text-neutral-500 mt-1">
-                      Solo dígitos sin '+' ni espacios (Colombia: 57 seguido de tu móvil).
+                      Solo dígitos sin '+' ni espacios (Colombia: 57 seguido de tu móvil de 10 dígitos).
                     </span>
+                    {(data.contact.whatsappNumber || "").replace(/\D/g, "").length >= 7 && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <a
+                          href={`https://wa.me/${data.contact.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent("¡Hola! Prueba de enlace oficial Inkana Borojó Rhino.")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Probar enlace wa.me/+{data.contact.whatsappNumber.replace(/\D/g, "")}</span>
+                        </a>
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -1883,8 +1907,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   </button>
 
                   <button
-                    onClick={() => {
-                      resetToDefaults();
+                    onClick={async () => {
+                      await resetToDefaults();
                       showNotification("Restablecido a fábrica");
                     }}
                     className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 text-red-300 flex items-center gap-2 cursor-pointer"
@@ -1899,16 +1923,51 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 border-t border-neutral-800 bg-neutral-900/60 flex items-center justify-between">
-          <span className="text-xs text-neutral-500">
-            Cambios guardados automáticamente en el navegador
-          </span>
-          <button
-            onClick={onClose}
-            className="px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-neutral-800 hover:bg-neutral-700 text-white cursor-pointer"
-          >
-            Listo, Volver a la Landing
-          </button>
+        <div className="p-4 border-t border-neutral-800 bg-neutral-900/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs">
+            {isCloudAdmin ? (
+              <span className="flex items-center gap-1.5 text-emerald-400">
+                <Cloud className="w-4 h-4" />
+                <span>
+                  {cloudSyncState === "saving"
+                    ? "Sincronizando con la nube..."
+                    : cloudSyncState === "error"
+                    ? cloudError || "Error al guardar en la nube"
+                    : `Sincronizado en la nube (${adminEmail}) · Visible en todos los dispositivos`}
+                </span>
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 text-amber-300">
+                <CloudOff className="w-4 h-4" />
+                <span>Modo local únicamente · Conecta Google arriba para guardar en la nube</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {isCloudAdmin && (
+              <button
+                onClick={async () => {
+                  const ok = await saveNow();
+                  if (ok) showNotification("Publicado en todos los dispositivos");
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-400 hover:bg-amber-300 text-black flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Guardar y Publicar</span>
+              </button>
+            )}
+            <button
+              onClick={async () => {
+                if (isCloudAdmin) {
+                  await saveNow();
+                }
+                onClose();
+              }}
+              className="px-6 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-neutral-800 hover:bg-neutral-700 text-white cursor-pointer"
+            >
+              Listo, Volver a la Landing
+            </button>
+          </div>
         </div>
       </div>
     </div>

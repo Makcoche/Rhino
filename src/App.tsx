@@ -20,6 +20,7 @@ import { LaunchChecklistModal } from "./components/LaunchChecklistModal";
 import { AdminLoginModal } from "./components/AdminLoginModal";
 import { AdminPanelModal } from "./components/AdminPanelModal";
 import { AdminFloatingBar } from "./components/AdminFloatingBar";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProductPackageCMS } from "./types/cms";
 
 function MainLanding() {
@@ -181,8 +182,10 @@ function MainLanding() {
 
 export default function App() {
   return (
-    <CMSProvider>
-      <MainLanding />
-    </CMSProvider>
+    <ErrorBoundary>
+      <CMSProvider>
+        <MainLanding />
+      </CMSProvider>
+    </ErrorBoundary>
   );
 }

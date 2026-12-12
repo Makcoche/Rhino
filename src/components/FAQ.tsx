@@ -59,9 +59,9 @@ export const FAQ: React.FC<FAQProps> = ({ onContactClick, onOpenAdminToFAQ }) =>
                   type="button"
                   onClick={() => toggleIndex(index)}
                   aria-expanded={isOpen}
-                  className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="w-full px-4 sm:px-6 py-4 text-left flex items-center justify-between gap-3 sm:gap-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 >
-                  <span className="font-display font-semibold text-base sm:text-lg text-white uppercase tracking-wide">
+                  <span className="font-display font-semibold text-sm sm:text-lg text-white uppercase tracking-wide">
                     {faq.question}
                   </span>
                   <div
@@ -74,7 +74,7 @@ export const FAQ: React.FC<FAQProps> = ({ onContactClick, onOpenAdminToFAQ }) =>
                 </button>
 
                 {isOpen && (
-                  <div className="px-6 pb-5 pt-1 text-sm text-neutral-300 leading-relaxed border-t border-neutral-900 animate-in fade-in duration-150">
+                  <div className="px-4 sm:px-6 pb-5 pt-2 text-xs sm:text-sm text-neutral-300 leading-relaxed border-t border-neutral-900 animate-in fade-in duration-150">
                     {faq.answer}
                   </div>
                 )}
@@ -84,8 +84,8 @@ export const FAQ: React.FC<FAQProps> = ({ onContactClick, onOpenAdminToFAQ }) =>
         </div>
 
         {/* Question Footer */}
-        <div className="mt-10 text-center p-6 bg-neutral-950/60 border border-neutral-800/80 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-left">
+        <div className="mt-10 p-5 sm:p-6 bg-neutral-950/60 border border-neutral-800/80 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
             <span className="font-semibold text-sm text-white block">
               ¿Tienes otra duda específica sobre el producto?
             </span>
@@ -96,7 +96,7 @@ export const FAQ: React.FC<FAQProps> = ({ onContactClick, onOpenAdminToFAQ }) =>
 
           <button
             onClick={onContactClick}
-            className="px-5 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-black bg-amber-400 hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-display font-bold uppercase tracking-wider text-black bg-amber-400 hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Preguntar por WhatsApp
           </button>

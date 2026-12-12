@@ -48,16 +48,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         </div>
 
         {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {pricing.packages.map((pkg) => {
             const isCustom = pkg.price === null || pkg.price === undefined;
 
             return (
               <div
                 key={pkg.id}
-                className={`relative flex flex-col justify-between rounded-2xl p-7 transition-all ${
+                className={`relative flex flex-col justify-between rounded-2xl p-6 sm:p-7 transition-all ${
                   pkg.highlighted
-                    ? "bg-neutral-950 border-2 border-amber-400/80 shadow-2xl shadow-amber-500/10 -translate-y-1"
+                    ? "bg-neutral-950 border-2 border-amber-400/80 shadow-2xl shadow-amber-500/10 lg:-translate-y-1"
                     : "bg-neutral-950/70 border border-neutral-800 hover:border-neutral-700"
                 }`}
               >

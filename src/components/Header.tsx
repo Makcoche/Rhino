@@ -28,11 +28,11 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-neutral-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Wordmark & Original Logo */}
-        <a href="#" className="flex items-center gap-3 group shrink-0">
+        <a href="#" className="flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0">
           {data.logoImage ? (
-            <div className="h-11 bg-white rounded-lg px-2 py-1 flex items-center justify-center shadow-md shadow-amber-500/15 group-hover:scale-[1.03] transition-transform shrink-0">
+            <div className="h-9 sm:h-11 bg-white rounded-lg px-1.5 sm:px-2 py-1 flex items-center justify-center shadow-md shadow-amber-500/15 group-hover:scale-[1.03] transition-transform shrink-0">
               <img
                 src={data.logoImage}
                 alt={`${data.brand} ${data.line} - Logo oficial`}
@@ -41,11 +41,11 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </div>
           ) : (
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 via-amber-600 to-red-600 flex items-center justify-center font-display font-bold text-black text-xl tracking-wider shadow-md shadow-amber-500/20 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-amber-500 via-amber-600 to-red-600 flex items-center justify-center font-display font-bold text-black text-lg sm:text-xl tracking-wider shadow-md shadow-amber-500/20 shrink-0">
               IK
             </div>
           )}
-          <span className="font-display font-bold text-xl tracking-wider text-white uppercase flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span className="font-display font-bold text-base sm:text-xl tracking-wider text-white uppercase flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
             <span>{data.brand}</span>
             <span className="text-amber-400">·</span>
             <span className="text-red-500 font-extrabold">{data.line}</span>
@@ -119,13 +119,13 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Zone 3: Primary Action & Admin */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Admin shortcut button */}
           {isAdmin ? (
             <button
               onClick={onOpenAdminPanel}
               title="Abrir panel de administración"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-black bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Panel Admin</span>
@@ -154,16 +154,17 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenOrder}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 hover:brightness-110 active:scale-95 transition-all shadow-md shadow-amber-500/25 whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg font-semibold text-[11px] sm:text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 hover:brightness-110 active:scale-95 transition-all shadow-md shadow-amber-500/25 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <MessageSquare className="w-4 h-4 fill-black" />
-            <span>Pedir por WhatsApp</span>
+            <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-black shrink-0" />
+            <span className="sm:hidden">Pedir</span>
+            <span className="hidden sm:inline">Pedir por WhatsApp</span>
           </button>
 
           {/* Mobile hamburger button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-neutral-400 hover:text-white rounded-lg bg-neutral-900 border border-neutral-800"
+            className="lg:hidden p-2 text-neutral-400 hover:text-white rounded-lg bg-neutral-900 border border-neutral-800 cursor-pointer"
             aria-label="Abrir menú"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

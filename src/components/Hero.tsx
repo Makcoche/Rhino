@@ -13,21 +13,21 @@ export const Hero: React.FC<HeroProps> = ({
   onExploreClick,
   onOpenAdminToHero,
 }) => {
-  const { data, isAdmin, processImageFile, updateData } = useCMS();
+  const { data, isAdmin, uploadSlotImage } = useCMS();
   const { hero } = data;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   const handleHeroImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadError(null);
     try {
-      const dataUrl = await processImageFile(file);
-      updateData((prev) => ({
-        ...prev,
-        hero: { ...prev.hero, image: dataUrl },
-      }));
+      await uploadSlotImage("hero", file);
     } catch (err) {
-      alert("Error al cargar la imagen: " + (err as Error).message);
+      setUploadError("Error al cargar la imagen: " + (err as Error).message);
+    } finally {
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -68,7 +68,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight uppercase text-white leading-[1.05] text-balance mb-5">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight uppercase text-white leading-[1.05] text-balance mb-4 sm:mb-5">
               {hero.titleLine1}
               <span className="block mt-2 text-gold-gradient">
                 {hero.titleLine2}
@@ -76,26 +76,26 @@ export const Hero: React.FC<HeroProps> = ({
             </h1>
 
             {/* Master Body Copy */}
-            <p className="text-lg sm:text-xl text-neutral-300 max-w-2xl leading-relaxed mb-8">
+            <p className="text-base sm:text-xl text-neutral-300 max-w-2xl leading-relaxed mb-7 sm:mb-8">
               {hero.body}
             </p>
 
             {/* Primary Action Button & Reassurance */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mb-7 sm:mb-8">
               <button
                 onClick={onOrderClick}
-                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-display font-bold text-base sm:text-lg tracking-wider uppercase text-black bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 hover:brightness-110 active:scale-[0.98] transition-all shadow-xl shadow-amber-500/25 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2.5 sm:gap-3 px-5 sm:px-8 py-3.5 sm:py-4 rounded-xl font-display font-bold text-sm sm:text-lg tracking-wider uppercase text-black bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 hover:brightness-110 active:scale-[0.98] transition-all shadow-xl shadow-amber-500/25 cursor-pointer"
               >
-                <MessageSquare className="w-5 h-5 fill-black" />
+                <MessageSquare className="w-5 h-5 fill-black shrink-0" />
                 <span>{hero.ctaPrimary}</span>
               </button>
 
               <button
                 onClick={onExploreClick}
-                className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-sm text-neutral-300 hover:text-white bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-700/80 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-xl font-semibold text-sm text-neutral-300 hover:text-white bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-700/80 transition-all cursor-pointer"
               >
                 <span>{hero.ctaSecondary}</span>
-                <ArrowDown className="w-4 h-4 text-amber-400" />
+                <ArrowDown className="w-4 h-4 text-amber-400 shrink-0" />
               </button>
             </div>
 
@@ -182,12 +182,17 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
 
                 {/* Subtitle caption */}
-                <div className="p-4 bg-neutral-900/60 border-t border-neutral-800/80 text-xs text-neutral-400 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-neutral-300">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    Fotografía del empaque
-                  </span>
-                  <span className="text-[11px] text-neutral-500">{data.servingsPerContainer} porciones</span>
+                <div className="p-4 bg-neutral-900/60 border-t border-neutral-800/80 text-xs text-neutral-400 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-neutral-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                      Fotografía del empaque
+                    </span>
+                    <span className="text-[11px] text-neutral-500">{data.servingsPerContainer} porciones</span>
+                  </div>
+                  {uploadError && (
+                    <span className="text-[11px] text-red-400">{uploadError}</span>
+                  )}
                 </div>
               </div>
             </div>

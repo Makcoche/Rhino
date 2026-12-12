@@ -167,7 +167,7 @@ export const INITIAL_CMS_DATA: CMSData = {
   },
 
   contact: {
-    whatsappNumber: "",
+    whatsappNumber: "573145561940",
     salesCity: "Colombia (Envíos a nivel nacional)",
     deliveryCoverage: "Cobertura nacional con transportadoras aliadas",
     estimatedDeliveryTime: "24 a 72 horas hábiles según tu municipio",

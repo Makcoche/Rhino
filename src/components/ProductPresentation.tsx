@@ -9,10 +9,11 @@ interface ProductPresentationProps {
 export const ProductPresentation: React.FC<ProductPresentationProps> = ({
   onOpenAdminToPresentation,
 }) => {
-  const { data, isAdmin, processImageFile, updateData } = useCMS();
+  const { data, isAdmin, uploadSlotImage } = useCMS();
   const { presentation } = data;
   const [selectedImage, setSelectedImage] = useState<"hero" | "detail">("hero");
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const fileInputHeroRef = useRef<HTMLInputElement>(null);
   const fileInputDetailRef = useRef<HTMLInputElement>(null);
@@ -37,17 +38,13 @@ export const ProductPresentation: React.FC<ProductPresentationProps> = ({
   const handleUploadGallery = async (e: React.ChangeEvent<HTMLInputElement>, slot: "hero" | "detail") => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadError(null);
     try {
-      const dataUrl = await processImageFile(file);
-      updateData((prev) => ({
-        ...prev,
-        presentation: {
-          ...prev.presentation,
-          [slot === "hero" ? "imageHero" : "imageDetail"]: dataUrl,
-        },
-      }));
+      await uploadSlotImage(slot === "hero" ? "galleryHero" : "galleryDetail", file);
     } catch (err) {
-      alert("Error al procesar imagen: " + (err as Error).message);
+      setUploadError("Error al procesar imagen: " + (err as Error).message);
+    } finally {
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -137,19 +134,24 @@ export const ProductPresentation: React.FC<ProductPresentationProps> = ({
               </div>
 
               {/* Caption banner */}
-              <div className="p-4 bg-neutral-900/90 border-t border-neutral-800 flex items-center justify-between">
-                <div>
-                  <h4 className="font-semibold text-sm text-white">{currentImg.title}</h4>
-                  <p className="text-xs text-neutral-400 mt-0.5">{currentImg.description}</p>
+              <div className="p-4 bg-neutral-900/90 border-t border-neutral-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-semibold text-sm text-white">{currentImg.title}</h4>
+                    <p className="text-xs text-neutral-400 mt-0.5">{currentImg.description}</p>
+                  </div>
+                  <span className="text-[11px] font-mono text-amber-400/90 bg-amber-400/10 px-2 py-1 rounded border border-amber-400/20 shrink-0">
+                    {currentImg.src.startsWith("data:") ? "Personalizada" : "Original"}
+                  </span>
                 </div>
-                <span className="text-[11px] font-mono text-amber-400/90 bg-amber-400/10 px-2 py-1 rounded border border-amber-400/20 shrink-0">
-                  {currentImg.src.startsWith("data:") ? "Personalizada" : "Original"}
-                </span>
+                {uploadError && (
+                  <p className="text-xs text-red-400">{uploadError}</p>
+                )}
               </div>
             </div>
 
             {/* Thumbnail switcher buttons */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {imagesList.map((img) => {
                 const isActive = selectedImage === img.id;
                 return (
