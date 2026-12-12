@@ -1,13 +1,14 @@
 import React from "react";
-import { MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
+import { MessageSquare, ShieldCheck, Sparkles, Edit3 } from "lucide-react";
 import { useCMS } from "../context/CMSContext";
 
 interface FinalCTAProps {
   onOrderClick: () => void;
+  onOpenAdminToFinalCTA?: () => void;
 }
 
-export const FinalCTA: React.FC<FinalCTAProps> = ({ onOrderClick }) => {
-  const { data } = useCMS();
+export const FinalCTA: React.FC<FinalCTAProps> = ({ onOrderClick, onOpenAdminToFinalCTA }) => {
+  const { data, isAdmin } = useCMS();
   const { finalCTA } = data;
 
   return (
@@ -18,9 +19,21 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOrderClick }) => {
       </div>
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-amber-400 mb-4 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>{finalCTA.badge}</span>
+        <div className="flex items-center justify-center gap-3 mb-4">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>{finalCTA.badge}</span>
+          </div>
+
+          {isAdmin && onOpenAdminToFinalCTA && (
+            <button
+              onClick={onOpenAdminToFinalCTA}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-amber-300 border border-amber-400/30 hover:bg-neutral-800 cursor-pointer"
+            >
+              <Edit3 className="w-3 h-3" />
+              <span>Editar CTA</span>
+            </button>
+          )}
         </div>
 
         <h2 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold uppercase text-white tracking-tight leading-tight">

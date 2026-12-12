@@ -30,10 +30,17 @@ export interface FAQItemCMS {
   answer: string;
 }
 
+export interface HowToBuyStepCMS {
+  number: string;
+  title: string;
+  description: string;
+}
+
 export interface CMSData {
   // Brand & Identidad
   brand: string;
   logoText: string;
+  logoImage: string;
   line: string;
   name: string;
   denomination: string;
@@ -111,6 +118,11 @@ export interface CMSData {
     titleLine1: string;
     titleLine2: string;
     subtitle: string;
+    steps: HowToBuyStepCMS[];
+    paymentBannerTitle: string;
+    paymentBannerSubtitle: string;
+    paymentBannerText: string;
+    paymentBannerCta: string;
   };
 
   // Final CTA block
@@ -124,6 +136,7 @@ export interface CMSData {
 
   // Footer & Legal
   footer: {
+    description: string;
     legalNotice: string;
     rightsText: string;
   };
@@ -131,5 +144,5 @@ export interface CMSData {
 
 export interface AdminCredentials {
   username: string;
-  passwordHash: string; // plain or hashed string for verification
+  passwordHash: string;
 }

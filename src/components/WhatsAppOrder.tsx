@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MessageSquare, Plus, Minus, Send, Copy, Check, Building, User, PhoneCall, Edit3, ShieldCheck } from "lucide-react";
+import { MessageSquare, Plus, Minus, Send, Copy, Check, Building, User, PhoneCall, Edit3, ShieldCheck, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useCMS } from "../context/CMSContext";
 import { buildWhatsAppLink, formatCOP } from "../config/product";
 
@@ -26,6 +26,7 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
   const [copied, setCopied] = useState<boolean>(false);
   const [showPhoneModal, setShowPhoneModal] = useState<boolean>(false);
   const [tempPhoneInput, setTempPhoneInput] = useState<string>(activePhone);
+  const [formFeedback, setFormFeedback] = useState<{ type: "error" | "info" | "success"; text: string } | null>(null);
 
   useEffect(() => {
     if (initialQuantity) setQuantity(initialQuantity);
@@ -60,21 +61,38 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
     try {
       await navigator.clipboard.writeText(rawDecodedText);
       setCopied(true);
+      setFormFeedback({ type: "success", text: "Mensaje copiado al portapapeles." });
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // fallback
+      setFormFeedback({ type: "error", text: "No se pudo copiar automáticamente. Selecciona el texto manualmente." });
     }
   };
 
   const handleSendOrder = () => {
+    setFormFeedback(null);
+
+    if (customerName.trim().length > 0 && customerName.trim().length < 2) {
+      setFormFeedback({ type: "error", text: "Si ingresas tu nombre, escribe al menos 2 caracteres." });
+      return;
+    }
+
+    if (customerCity.trim().length > 0 && customerCity.trim().length < 2) {
+      setFormFeedback({ type: "error", text: "Si ingresas tu ciudad, escribe al menos 2 caracteres." });
+      return;
+    }
+
     if (!activePhone || activePhone.trim() === "") {
       if (isAdmin) {
         setShowPhoneModal(true);
       } else {
-        alert("El canal de atención por WhatsApp se está habilitando. Ya puedes copiar el mensaje con el botón 'Copiar' para enviarlo a nuestro asesor.");
+        setFormFeedback({
+          type: "info",
+          text: "El enlace directo de WhatsApp está pendiente de configuración comercial. Puedes copiar el mensaje con el botón 'Copiar' en la vista previa.",
+        });
       }
       return;
     }
+
     const targetUrl = buildWhatsAppLink(activePhone, {
       productName: data.name,
       quantity,
@@ -82,6 +100,10 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
       customerName,
       customerCity,
       customNote,
+    });
+    setFormFeedback({
+      type: "success",
+      text: "Abriendo WhatsApp con tu solicitud precargada...",
     });
     window.open(targetUrl, "_blank", "noopener,noreferrer");
   };
@@ -284,8 +306,30 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
               </div>
             </div>
 
-            {/* Primary Action Button */}
-            <div className="pt-4 border-t border-neutral-800/80">
+            {/* Primary Action Button & Visible Feedback */}
+            <div className="pt-4 border-t border-neutral-800/80 space-y-3">
+              {formFeedback && (
+                <div
+                  role="status"
+                  className={`p-3 rounded-xl border text-xs flex items-start gap-2 ${
+                    formFeedback.type === "error"
+                      ? "bg-red-950/40 border-red-500/30 text-red-300"
+                      : formFeedback.type === "success"
+                      ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-300"
+                      : "bg-amber-950/40 border-amber-500/30 text-amber-200"
+                  }`}
+                >
+                  {formFeedback.type === "error" ? (
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  ) : formFeedback.type === "success" ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  )}
+                  <span>{formFeedback.text}</span>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={handleSendOrder}
@@ -295,7 +339,7 @@ export const WhatsAppOrder: React.FC<WhatsAppOrderProps> = ({
                 <span>ENVIAR CONSULTA A WHATSAPP</span>
               </button>
 
-              <div className="mt-3 flex items-center justify-between text-xs text-neutral-500">
+              <div className="flex items-center justify-between text-xs text-neutral-500">
                 <span>Respuesta directa de asesor comercial</span>
                 <span>Sin cargos ocultos</span>
               </div>

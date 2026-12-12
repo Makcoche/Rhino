@@ -2,12 +2,13 @@ import { CMSData, AdminCredentials } from "../types/cms";
 
 export const DEFAULT_ADMIN_CREDENTIALS: AdminCredentials = {
   username: "admin",
-  passwordHash: "inkana2026", // Contraseña por defecto fácil de recordar y cambiar
+  passwordHash: "inkana2026",
 };
 
 export const INITIAL_CMS_DATA: CMSData = {
   brand: "Inkanat",
   logoText: "Inkanat",
+  logoImage: "/assets/aistudio/WhatsApp_Image_2026-12-06_at_8.40.55_PM_698b1e7e.jpeg",
   line: "RHINO",
   name: "Inkana Borojó Rhino",
   denomination: "Bebida a base de agua con borojó",
@@ -20,7 +21,7 @@ export const INITIAL_CMS_DATA: CMSData = {
     titleLine1: "INKANA · BOROJÓ",
     titleLine2: "EL CARÁCTER SE LLEVA EN CADA DETALLE.",
     body: "Descubre Inkana, una bebida a base de agua con borojó, en una presentación de 550 ml y con una identidad visual que no pasa desapercibida.",
-    ctaPrimary: "QUIERO PEDIR INKANA",
+    ctaPrimary: "QUIERO PEDIR RHINO",
     ctaSecondary: "Ver presentación real",
     reassuranceText: "Consulta directa con asesor · Precios y disponibilidad en tiempo real sin registros",
     image: "/assets/aistudio/WhatsApp_Image_2026-10-28_at_9.15.01_AM__1__27e1751e.jpeg",
@@ -33,10 +34,10 @@ export const INITIAL_CMS_DATA: CMSData = {
     body: "Conoce Inkana Borojó en su presentación de 550 ml. Consulta la etiqueta física del producto para revisar ingredientes completos, información nutricional e indicaciones del fabricante.",
     imageHero: "/assets/aistudio/WhatsApp_Image_2026-10-28_at_9.15.01_AM__1__27e1751e.jpeg",
     imageDetail: "/assets/aistudio/WhatsApp_Image_2026-10-28_at_9.15.01_AM_9be640a6.jpeg",
-    imageHeroTitle: "Vista Frontal y Lateral de Caja",
-    imageDetailTitle: "Vista de Botella y Detalle Superior",
-    imageHeroDesc: "Visualización completa del empaque exterior con arte Rhino y ventana de corte.",
-    imageDetailDesc: "Envase interior de 550 ml con logotipo Inkanat superior y advertencia octogonal.",
+    imageHeroTitle: "Empaque y Botella Original (550 ml)",
+    imageDetailTitle: "Detalle de Etiqueta y Sello Minsalud",
+    imageHeroDesc: "Caja negra y dorada con ventana frontal que muestra el envase original Inkanat Rhino.",
+    imageDetailDesc: "Envase de 550 ml (18 porciones) con logotipo Inkanat y sello octagonal de edulcorantes.",
     caption: "Fotografía del empaque y envase original. Marca Inkanat · Línea Rhino Borojó.",
     specs: [
       {
@@ -62,10 +63,10 @@ export const INITIAL_CMS_DATA: CMSData = {
       {
         label: "Gama cromática",
         value: "Negro carbón, dorado, amarillo y rojo",
-        detail: "Diseño con rinoceronte en combustión dorada y escudo.",
+        detail: "Diseño con ilustración Rhino en acabado dorado y escudo.",
       },
       {
-        label: "Marca y fabricante",
+        label: "Marca y línea",
         value: "Inkanat / Rhino",
         detail: "Logotipo Inkanat en la solapa superior; línea Rhino en el cuerpo.",
       },
@@ -76,7 +77,7 @@ export const INITIAL_CMS_DATA: CMSData = {
   },
 
   pricing: {
-    kicker: "TARIFAS Y PAQUETES · CONFIGURABLE",
+    kicker: "TARIFAS Y PAQUETES",
     titleLine1: "OPCIONES DE PEDIDO.",
     titleLine2: "DESDE 1 UNIDAD HASTA MAYORISTA.",
     subtitle:
@@ -87,7 +88,7 @@ export const INITIAL_CMS_DATA: CMSData = {
         name: "Unidad Individual",
         subtitle: "Presentación original 550 ml",
         units: 1,
-        price: null, // null = a consultar
+        price: null,
         highlighted: false,
         badge: "Prueba inicial",
         description: "1 botella de 550 ml en su caja protectora original con arte Rhino.",
@@ -150,7 +151,7 @@ export const INITIAL_CMS_DATA: CMSData = {
         city: "Cali, Valle",
         rating: 5,
         date: "Hace 2 semanas",
-        comment: "Pedí el pack de 3 unidades. El asesor me cotizó el flete rápido y me enviaron la guía de Servientrega de inmediato. Muy recomendado.",
+        comment: "Pedí el pack de 3 unidades. El asesor me cotizó el flete rápido y me enviaron la guía de inmediato. Muy recomendado.",
         verifiedBuyer: true,
       },
       {
@@ -159,14 +160,14 @@ export const INITIAL_CMS_DATA: CMSData = {
         city: "Bucaramanga, Santander",
         rating: 5,
         date: "Hace 3 semanas",
-        comment: "Compré una caja por mayor para mi tienda deportiva. Los clientes preguntan mucho por el producto por la presencia de la marca.",
+        comment: "Compré una caja por mayor para mi tienda. Los clientes preguntan mucho por el producto por la presencia de la marca.",
         verifiedBuyer: true,
       },
     ],
   },
 
   contact: {
-    whatsappNumber: "", // Editable por admin
+    whatsappNumber: "",
     salesCity: "Colombia (Envíos a nivel nacional)",
     deliveryCoverage: "Cobertura nacional con transportadoras aliadas",
     estimatedDeliveryTime: "24 a 72 horas hábiles según tu municipio",
@@ -221,6 +222,32 @@ export const INITIAL_CMS_DATA: CMSData = {
     titleLine2: "ATENCIÓN DIRECTA Y SIN INTERMEDIARIOS.",
     subtitle:
       "Un proceso ágil y transparente diseñado para responder tus inquietudes de inmediato y garantizar una compra segura.",
+    steps: [
+      {
+        number: "01",
+        title: "Elige tu cantidad",
+        description: "Selecciona si deseas 1 unidad para prueba, packs x 3 para consumo regular o pedido por lotes mayoristas.",
+      },
+      {
+        number: "02",
+        title: "Escríbenos a WhatsApp",
+        description: "El enlace abre directamente la conversación con el detalle de tu solicitud precargado, sin fricción ni registros.",
+      },
+      {
+        number: "03",
+        title: "Confirma precio y destino",
+        description: "El asesor te proporciona la tarifa vigente para tu ciudad, costo de envío y medios de pago disponibles.",
+      },
+      {
+        number: "04",
+        title: "Recibe tu producto sellado",
+        description: "Tu pedido se despacha en empaque protegido con guía de rastreo y tiempos de entrega estimados de 24 a 72 horas.",
+      },
+    ],
+    paymentBannerSubtitle: "Medios de pago y logística",
+    paymentBannerTitle: "Transferencias bancarias, Nequi, Daviplata y envíos nacionales",
+    paymentBannerText: "Consulta con el asesor si tu municipio califica para entrega contraentrega o despacho prioritario con guía.",
+    paymentBannerCta: "Iniciar Pedido Ahora",
   },
 
   finalCTA: {
@@ -229,10 +256,11 @@ export const INITIAL_CMS_DATA: CMSData = {
     titleLine2: "COMIENZA AQUÍ EN WHATSAPP.",
     subtitle:
       "Consulta precio, disponibilidad inmediata y condiciones de entrega seguras para tu municipio con atención personalizada.",
-    buttonText: "QUIERO PEDIR INKANA AHORA",
+    buttonText: "QUIERO PEDIR RHINO",
   },
 
   footer: {
+    description: "Bebida a base de agua con borojó en presentación de 550 ml con 18 porciones. Identidad y envase fiel al diseño original.",
     legalNotice:
       "Aviso de transparencia: No se atribuyen a este producto propiedades terapéuticas, curativas, estimulantes no comprobadas ni sustitución de dietas equilibradas. Bebida a base de agua con borojó con edulcorantes según resolución del Ministerio de Salud. Consulta la etiqueta física para la tabla nutricional y recomendaciones del fabricante.",
     rightsText: "Todos los derechos reservados. Colombia.",

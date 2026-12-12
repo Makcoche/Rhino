@@ -29,21 +29,27 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-[#09090b]/90 backdrop-blur-md border-b border-neutral-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-6">
-        {/* Zone 1: Brand Wordmark */}
+        {/* Zone 1: Brand Wordmark & Original Logo */}
         <a href="#" className="flex items-center gap-3 group shrink-0">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 via-amber-600 to-red-600 flex items-center justify-center font-display font-bold text-black text-xl tracking-wider shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
-            IK
-          </div>
-          <div className="flex flex-col">
-            <span className="font-display font-bold text-xl tracking-wider text-white uppercase flex items-center gap-1.5">
-              <span>{data.brand}</span>
-              <span className="text-amber-400">·</span>
-              <span className="text-red-500 font-extrabold">{data.line}</span>
-            </span>
-            <span className="text-[10px] text-neutral-400 font-medium tracking-wider uppercase -mt-0.5">
-              Bebida con Borojó · {data.size}
-            </span>
-          </div>
+          {data.logoImage ? (
+            <div className="h-11 bg-white rounded-lg px-2 py-1 flex items-center justify-center shadow-md shadow-amber-500/15 group-hover:scale-[1.03] transition-transform shrink-0">
+              <img
+                src={data.logoImage}
+                alt={`${data.brand} ${data.line} - Logo oficial`}
+                className="h-full w-auto object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          ) : (
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 via-amber-600 to-red-600 flex items-center justify-center font-display font-bold text-black text-xl tracking-wider shadow-md shadow-amber-500/20 shrink-0">
+              IK
+            </div>
+          )}
+          <span className="font-display font-bold text-xl tracking-wider text-white uppercase flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span>{data.brand}</span>
+            <span className="text-amber-400">·</span>
+            <span className="text-red-500 font-extrabold">{data.line}</span>
+          </span>
         </a>
 
         {/* Zone 2: Navigation Links */}
@@ -135,14 +141,16 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <button
-            onClick={onOpenChecklist}
-            title="Verificar estado de configuración comercial"
-            className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 text-xs text-neutral-300 hover:text-white bg-neutral-900 border border-neutral-800 rounded-lg transition-colors cursor-pointer"
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
-            <span>Checklist</span>
-          </button>
+          {isAdmin && (
+            <button
+              onClick={onOpenChecklist}
+              title="Verificar estado de configuración comercial"
+              className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 text-xs text-neutral-300 hover:text-white bg-neutral-900 border border-neutral-800 rounded-lg transition-colors cursor-pointer"
+            >
+              <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+              <span>Checklist</span>
+            </button>
+          )}
 
           <button
             onClick={onOpenOrder}
@@ -254,16 +262,18 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenChecklist();
-              }}
-              className="flex items-center justify-center gap-2 text-xs py-2 text-neutral-400 bg-neutral-900 rounded-md cursor-pointer"
-            >
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
-              <span>Ver Checklist Comercial de Lanzamiento</span>
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenChecklist();
+                }}
+                className="flex items-center justify-center gap-2 text-xs py-2 text-neutral-400 bg-neutral-900 rounded-md cursor-pointer"
+              >
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                <span>Ver Checklist Comercial de Lanzamiento</span>
+              </button>
+            )}
           </div>
         </div>
       )}

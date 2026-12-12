@@ -24,13 +24,60 @@ const STORAGE_KEY_SESSION = "inkana_admin_session_v2";
 
 const CMSContext = createContext<CMSContextType | null>(null);
 
+const mergeCMSData = (parsed: Partial<CMSData>): CMSData => {
+  const mergedHero = { ...INITIAL_CMS_DATA.hero, ...(parsed.hero || {}) };
+  if (mergedHero.ctaPrimary === "QUIERO PEDIR INKANA") {
+    mergedHero.ctaPrimary = INITIAL_CMS_DATA.hero.ctaPrimary;
+  }
+
+  const mergedFinalCTA = { ...INITIAL_CMS_DATA.finalCTA, ...(parsed.finalCTA || {}) };
+  if (mergedFinalCTA.buttonText === "QUIERO PEDIR INKANA AHORA" || mergedFinalCTA.buttonText === "QUIERO PEDIR INKANA") {
+    mergedFinalCTA.buttonText = INITIAL_CMS_DATA.finalCTA.buttonText;
+  }
+
+  return {
+    ...INITIAL_CMS_DATA,
+    ...parsed,
+    logoImage: parsed.logoImage || INITIAL_CMS_DATA.logoImage,
+    hero: mergedHero,
+    presentation: {
+      ...INITIAL_CMS_DATA.presentation,
+      ...(parsed.presentation || {}),
+      specs: parsed.presentation?.specs || INITIAL_CMS_DATA.presentation.specs,
+    },
+    pricing: {
+      ...INITIAL_CMS_DATA.pricing,
+      ...(parsed.pricing || {}),
+      packages: parsed.pricing?.packages || INITIAL_CMS_DATA.pricing.packages,
+    },
+    ratings: {
+      ...INITIAL_CMS_DATA.ratings,
+      ...(parsed.ratings || {}),
+      reviews: parsed.ratings?.reviews || INITIAL_CMS_DATA.ratings.reviews,
+    },
+    contact: {
+      ...INITIAL_CMS_DATA.contact,
+      ...(parsed.contact || {}),
+      paymentMethods: parsed.contact?.paymentMethods || INITIAL_CMS_DATA.contact.paymentMethods,
+    },
+    faqs: parsed.faqs || INITIAL_CMS_DATA.faqs,
+    howToBuy: {
+      ...INITIAL_CMS_DATA.howToBuy,
+      ...(parsed.howToBuy || {}),
+      steps: parsed.howToBuy?.steps || INITIAL_CMS_DATA.howToBuy.steps,
+    },
+    finalCTA: mergedFinalCTA,
+    footer: { ...INITIAL_CMS_DATA.footer, ...(parsed.footer || {}) },
+  };
+};
+
 export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Load CMS Data
   const [data, setData] = useState<CMSData>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_DATA);
       if (saved) {
-        return { ...INITIAL_CMS_DATA, ...JSON.parse(saved) };
+        return mergeCMSData(JSON.parse(saved));
       }
     } catch (e) {
       console.warn("Error reading CMS data from localStorage", e);
@@ -90,7 +137,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const parsed = JSON.parse(jsonStr);
       if (parsed && typeof parsed === "object") {
-        updateData(() => parsed);
+        updateData(() => mergeCMSData(parsed));
         return true;
       }
     } catch (e) {

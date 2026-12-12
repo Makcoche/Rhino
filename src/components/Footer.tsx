@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageSquare, ShieldCheck, FileText, Lock, Settings } from "lucide-react";
+import { MessageSquare, ShieldCheck, FileText, Lock, Settings, Truck, CreditCard } from "lucide-react";
 import { useCMS } from "../context/CMSContext";
 
 interface FooterProps {
@@ -24,19 +24,30 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center font-display font-bold text-black text-lg">
-                IK
-              </div>
+              {data.logoImage ? (
+                <div className="h-12 bg-white rounded-lg px-2.5 py-1 flex items-center justify-center shadow-sm shrink-0">
+                  <img
+                    src={data.logoImage}
+                    alt={`${data.brand} ${data.line} - Logo oficial`}
+                    className="h-full w-auto object-contain"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center font-display font-bold text-black text-lg">
+                  IK
+                </div>
+              )}
               <span className="font-display font-bold text-lg text-white uppercase tracking-wider">
                 {data.brand} · {data.line}
               </span>
             </div>
             <p className="text-neutral-400 text-xs leading-relaxed max-w-sm">
-              Bebida a base de agua con borojó en presentación de {data.size} con {data.servingsPerContainer} porciones. Identidad y envase fiel al diseño original.
+              {data.footer.description}
             </p>
             <div className="pt-2 text-[11px] text-neutral-500 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Etiqueta física reglamentaria con sello de edulcorantes</span>
+              <span>{data.officialWarning}</span>
             </div>
           </div>
 
@@ -81,40 +92,49 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Commercial & Technical Configuration */}
+          {/* Customer-Facing Attention & Logistics */}
           <div className="md:col-span-4 space-y-3">
             <span className="block font-display font-bold text-xs uppercase tracking-wider text-white">
-              Administración Comercial
+              Atención y Envíos
             </span>
-            <p className="text-xs text-neutral-400">
-              Modifica textos, precios, fotos desde tu PC y valoraciones con tu usuario y contraseña.
-            </p>
-            <div className="flex flex-col gap-2 pt-1">
-              {isAdmin ? (
-                <button
-                  onClick={onOpenAdminPanel}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-400 text-black font-semibold text-xs transition-colors cursor-pointer text-left shadow-sm"
-                >
-                  <Settings className="w-3.5 h-3.5" />
-                  <span>Abrir Panel de Edición CMS</span>
-                </button>
-              ) : (
-                <button
-                  onClick={onOpenLogin}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-amber-400 border border-neutral-800 text-xs transition-colors cursor-pointer text-left"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Ingresar como Administrador</span>
-                </button>
-              )}
+            <div className="space-y-2 text-xs text-neutral-400">
+              <div className="flex items-start gap-2">
+                <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                <span>{data.contact.salesCity} · {data.contact.estimatedDeliveryTime}</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <CreditCard className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                <span>{data.contact.paymentMethods.join(" · ")}</span>
+              </div>
+            </div>
 
+            <div className="flex flex-col gap-2 pt-2">
               <button
-                onClick={onOpenChecklist}
+                onClick={onOrderClick}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-800 text-xs transition-colors cursor-pointer text-left"
               >
-                <FileText className="w-3.5 h-3.5 text-amber-400" />
-                <span>Revisar Checklist de Publicación</span>
+                <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Consultar Disponibilidad por WhatsApp</span>
               </button>
+
+              {isAdmin && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    onClick={onOpenAdminPanel}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-black font-semibold text-xs transition-colors cursor-pointer"
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                    <span>Panel Admin</span>
+                  </button>
+                  <button
+                    onClick={onOpenChecklist}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-800 text-xs transition-colors cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Checklist</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -127,15 +147,28 @@ export const Footer: React.FC<FooterProps> = ({
           <p>{data.footer.legalNotice}</p>
         </div>
 
-        {/* Copyright */}
+        {/* Copyright & Discreet Admin Link */}
         <div className="pt-6 border-t border-neutral-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
           <div>
             © {new Date().getFullYear()} {data.brand} · Línea {data.line}. {data.footer.rightsText}
           </div>
           <div className="flex items-center gap-4">
-            <span>Diseño fiel al empaque original</span>
+            <span>{data.denomination}</span>
             <span>·</span>
-            <span>Panel CMS con clave admin</span>
+            <span>{data.size}</span>
+            {!isAdmin && (
+              <>
+                <span>·</span>
+                <button
+                  onClick={onOpenLogin}
+                  className="inline-flex items-center gap-1 text-neutral-600 hover:text-amber-400 transition-colors cursor-pointer"
+                  title="Acceso administrativo"
+                >
+                  <Lock className="w-3 h-3" />
+                  <span>Admin</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

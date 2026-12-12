@@ -109,7 +109,10 @@ function MainLanding() {
         />
 
         {/* How to buy workflow */}
-        <HowToBuy onStartOrder={scrollToOrder} />
+        <HowToBuy
+          onStartOrder={scrollToOrder}
+          onOpenAdminToHowToBuy={() => openAdminAtTab("howtobuy")}
+        />
 
         {/* Accessible FAQ Accordion */}
         <FAQ
@@ -118,7 +121,10 @@ function MainLanding() {
         />
 
         {/* Final CTA */}
-        <FinalCTA onOrderClick={scrollToOrder} />
+        <FinalCTA
+          onOrderClick={scrollToOrder}
+          onOpenAdminToFinalCTA={() => openAdminAtTab("ctafooter")}
+        />
       </main>
 
       {/* Footer */}

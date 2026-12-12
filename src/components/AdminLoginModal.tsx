@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Lock, X, KeyRound, User, AlertCircle, ShieldCheck } from "lucide-react";
+import { Lock, X, KeyRound, User, AlertCircle } from "lucide-react";
 import { useCMS } from "../context/CMSContext";
 
 interface AdminLoginModalProps {
@@ -13,7 +13,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   onClose,
   onLoginSuccess,
 }) => {
-  const { login, credentials } = useCMS();
+  const { login } = useCMS();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -26,17 +26,12 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
     const success = login(username, password);
     if (success) {
+      setPassword("");
       onLoginSuccess();
       onClose();
     } else {
       setError("Usuario o contraseña incorrectos. Verifica tus credenciales.");
     }
-  };
-
-  const handleUseDefault = () => {
-    setUsername(credentials.username);
-    setPassword(credentials.passwordHash);
-    setError(null);
   };
 
   return (
@@ -51,6 +46,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 text-neutral-400 hover:text-white rounded-lg bg-neutral-900 border border-neutral-800 cursor-pointer"
+          aria-label="Cerrar ventana"
         >
           <X className="w-4 h-4" />
         </button>
@@ -65,7 +61,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
               Acceso Administrador
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
-              Panel de edición para textos, fotos de PC, precios y valoraciones.
+              Ingresa tus credenciales para editar bloques, imágenes, precios y valoraciones.
             </p>
           </div>
         </div>
@@ -79,34 +75,38 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
-              Usuario de Administrador
+            <label htmlFor="admin-user" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+              Usuario
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
               <input
+                id="admin-user"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Ej: admin"
+                placeholder="Usuario administrador"
                 required
+                autoComplete="username"
                 className="w-full bg-neutral-900 border border-neutral-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
+            <label htmlFor="admin-pass" className="block text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">
               Contraseña
             </label>
             <div className="relative">
               <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3" />
               <input
+                id="admin-pass"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
+                autoComplete="current-password"
                 className="w-full bg-neutral-900 border border-neutral-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
               />
             </div>
@@ -116,30 +116,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
             type="submit"
             className="w-full py-3 rounded-xl font-display font-bold text-xs uppercase tracking-wider text-black bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-110 active:scale-[0.99] transition-all shadow-md shadow-amber-500/20 cursor-pointer"
           >
-            Iniciar Sesión como Administrador
+            Iniciar Sesión
           </button>
         </form>
-
-        {/* Quick Helper for user convenience */}
-        <div className="pt-3 border-t border-neutral-800/80">
-          <div className="p-3 bg-neutral-900/60 rounded-xl border border-neutral-800 flex items-center justify-between gap-3 text-xs">
-            <div>
-              <span className="block text-[11px] text-neutral-400 font-medium">
-                Credenciales iniciales:
-              </span>
-              <span className="font-mono text-neutral-200 text-[11px]">
-                {credentials.username} / {credentials.passwordHash}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleUseDefault}
-              className="text-amber-400 hover:text-amber-300 text-xs font-semibold underline underline-offset-2 cursor-pointer"
-            >
-              Autocompletar
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
